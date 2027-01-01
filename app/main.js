@@ -1605,10 +1605,6 @@ try {
     onFiles: ({ files }) => {
       const file = files[0];
       if (!file) return;
-      if (!/\.(c|h|txt)$/i.test(file.name)) {
-        showError(`Expected a .c, .h, or .txt file (got “${file.name}”).`);
-        return;
-      }
       void loadSourceFile(file);
     },
     onClear: () => {
@@ -1633,10 +1629,6 @@ try {
     onFiles: ({ files }) => {
       const file = files[0];
       if (!file) return;
-      if (!/\.svg$/i.test(file.name)) {
-        showError(`Expected an .svg file (got “${file.name}”).`);
-        return;
-      }
       void loadSvgFile(file);
     },
     onClear: () => {
