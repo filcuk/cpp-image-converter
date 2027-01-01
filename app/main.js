@@ -1,9 +1,8 @@
 import { initShell } from "./shell/shell.js";
 import { setHidden } from "./utils/dom.js";
 import { copyText } from "./utils/clipboard.js";
-import { initFileDropzone } from "./components/file-dropzone.js";
+import { downloadFile, initFile } from "./components/file.js";
 import { initSpinner } from "./components/spinner.js";
-import { downloadFile } from "./components/file-download.js";
 import { initSegmentedControl } from "./components/segmented-control.js";
 import { initDropdown } from "./components/dropdown.js";
 import { initStepper } from "./components/stepper.js";
@@ -231,9 +230,9 @@ let fillPicker = null;
 let backgroundPicker = null;
 /** Last conversion reported transparent pixels in the source frames */
 let lastSourceHasTransparency = false;
-/** @type {ReturnType<typeof initFileDropzone>} */
+/** @type {ReturnType<typeof initFile>} */
 let sourceDropzone = null;
-/** @type {ReturnType<typeof initFileDropzone>} */
+/** @type {ReturnType<typeof initFile>} */
 let svgDropzone = null;
 /** True while textarea content came from a loaded file */
 let sourceFromFile = false;
@@ -1602,14 +1601,10 @@ try {
     load?.();
   });
 
-  sourceDropzone = initFileDropzone(sourceDropzoneEl, {
+  sourceDropzone = initFile(sourceDropzoneEl, {
     onFiles: ({ files }) => {
       const file = files[0];
       if (!file) return;
-      if (!/\.(c|h|txt)$/i.test(file.name)) {
-        showError(`Expected a .c, .h, or .txt file (got “${file.name}”).`);
-        return;
-      }
       void loadSourceFile(file);
     },
     onClear: () => {
@@ -1630,14 +1625,10 @@ try {
     onError: ({ message }) => showError(message || "File upload failed."),
   });
 
-  svgDropzone = initFileDropzone(svgDropzoneEl, {
+  svgDropzone = initFile(svgDropzoneEl, {
     onFiles: ({ files }) => {
       const file = files[0];
       if (!file) return;
-      if (!/\.svg$/i.test(file.name)) {
-        showError(`Expected an .svg file (got “${file.name}”).`);
-        return;
-      }
       void loadSvgFile(file);
     },
     onClear: () => {

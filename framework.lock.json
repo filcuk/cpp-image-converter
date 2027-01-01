@@ -1,12 +1,11 @@
 {
   "schemaVersion": 2,
-  "frameworkVersion": "0.13.6",
+  "frameworkVersion": "1.1.1",
   "source": "filcuk/sma1-framework",
   "components": [
     "fields",
     "section-panel",
-    "file-dropzone",
-    "file-download",
+    "file",
     "segmented-control",
     "dropdown",
     "stepper",
@@ -24,8 +23,7 @@
     "popover",
     "tutorial",
     "spinner",
-    "table",
-    "tabular-input"
+    "table"
   ],
   "skills": [
     "*"
