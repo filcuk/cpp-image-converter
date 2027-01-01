@@ -29,10 +29,24 @@
  * Edit mode uses a transparent textarea over a highlighted `<pre>`.
  * Maximize requires `data-expandable-surface` + `initExpandableSurfaces()`;
  * toolbar Maximize uses `data-expandable-surface-open`.
+ *
+ * Vendor: Prism UMD (`window.Prism`) under `app/vendor/prism/` — load
+ * `prism.min.js`, then language components, then `prism-line-numbers.min.js`
+ * (all `defer`, placed before the page's module script). Without Prism,
+ * blocks render as plain text.
+ *
+ * Refresh vendor (maintainer):
+ *   1. `https://cdn.jsdelivr.net/npm/prismjs@<version>/prism.min.js`
+ *        → `app/vendor/prism/prism.min.js`
+ *   2. `npm pack prismjs@<version>` — copy
+ *      `package/components/prism-<lang>.min.js` and
+ *      `package/plugins/line-numbers/prism-line-numbers.min.js`
+ *        → `app/vendor/prism/`
+ *   3. Bump `PRISM_VERSION` below.
  */
 
 import { setHidden } from "../utils/dom.js";
-import { copyText, readText, armPasteCapture } from "../utils/clipboard.js";
+import { copyText, pasteFromClipboard } from "../utils/clipboard.js";
 import {
   prepareButtonLabelFlash,
   setButtonLabelFlash,
@@ -41,6 +55,9 @@ import {
 } from "../utils/button-label.js";
 import { createIcon } from "../utils/icons.js";
 import { flashTooltip } from "./tooltip.js";
+
+/** @type {const} */
+export const PRISM_VERSION = "1.30.0";
 
 const LANGUAGE_RE = /language-([\w-]+)/;
 const CODE_MODES = ["view", "select", "edit"];
@@ -385,7 +402,7 @@ export function initCodeBlock(container, options = {}) {
   /** @type {HTMLElement | null} */
   let editorStackEl = null;
   /** @type {ResizeObserver | null} */
-  let editorViewportObserver = null;
+  let editorViewportObserver;
   /** @type {HTMLElement | null} */
   let toolbarEl = null;
   /** @type {HTMLButtonElement | null} */
@@ -394,7 +411,7 @@ export function initCodeBlock(container, options = {}) {
   let highlightToggle = null;
   /** @type {HTMLButtonElement | null} */
   let surfaceCopyBtn = null;
-  /** @type {ReturnType<typeof armPasteCapture> | null} */
+  /** @type {ReturnType<typeof pasteFromClipboard> | null} */
   let pasteCapture = null;
   let hoveredLine = -1;
   /** @type {{ pointerId: number, startLine: number, moved: boolean } | null} */
@@ -777,8 +794,8 @@ export function initCodeBlock(container, options = {}) {
   function syncSelectedLinesFromTextSelection() {
     if (mode === "view") return;
     const text = currentSource();
-    let start = null;
-    let end = null;
+    let start;
+    let end;
 
     if (mode === "edit" && editorEl) {
       if (document.activeElement !== editorEl) {
@@ -929,7 +946,7 @@ export function initCodeBlock(container, options = {}) {
         `[data-code-toolbar-action="${action}"]`
       );
       if (!(btn instanceof HTMLButtonElement)) continue;
-      let enabled = true;
+      let enabled;
       if (action === "paste") enabled = editable;
       else if (action === "clear") enabled = editable && hasContent;
       else enabled = hasContent;
@@ -1003,37 +1020,43 @@ export function initCodeBlock(container, options = {}) {
 
     const useTooltip = Object.hasOwn(btn.dataset, "tooltip");
 
+    // Second click while a paste is pending cancels it.
     if (pasteCapture) {
       pasteCapture.cancel();
-      pasteCapture = null;
-      btn.setAttribute("aria-label", "Paste code");
-      if (useTooltip) {
-        btn.dataset.tooltip = "Paste";
-        delete btn.dataset.tooltipTone;
-      }
-      setButtonLabelFlash(btn, "Paste");
       return;
     }
 
-    let text = await readText();
-    if (text === null) {
-      btn.setAttribute("aria-label", "Press Control V to paste");
-      if (useTooltip) {
-        btn.dataset.tooltip = "Press Ctrl+V to paste";
-        btn.dataset.tooltipTone = "error";
-      }
-      setButtonLabelFlash(btn, "Ctrl+V");
-      pasteCapture = armPasteCapture({ timeoutMs: 15000 });
-      text = await pasteCapture.promise;
-      pasteCapture = null;
-      btn.setAttribute("aria-label", "Paste code");
-      if (useTooltip) {
-        btn.dataset.tooltip = "Paste";
-        delete btn.dataset.tooltipTone;
-      }
-      setButtonLabelFlash(btn, "Paste");
-      if (text === null) return;
+    // Starts the read synchronously, while the click's user activation is
+    // fresh. Paste-menu browsers also accept Ctrl+V; blocked reads prompt for it.
+    const paste = pasteFromClipboard({
+      timeoutMs: 15000,
+      onShortcutHint(reason) {
+        if (pasteCapture !== paste) return;
+        const menu = reason === "menu";
+        btn.setAttribute(
+          "aria-label",
+          menu ? "Choose Paste or press Control V" : "Press Control V to paste"
+        );
+        if (useTooltip) {
+          btn.dataset.tooltip = menu
+            ? "Click Paste or press Ctrl+V"
+            : "Press Ctrl+V to paste";
+          if (menu) delete btn.dataset.tooltipTone;
+          else btn.dataset.tooltipTone = "error";
+        }
+        setButtonLabelFlash(btn, "Ctrl+V");
+      },
+    });
+    pasteCapture = paste;
+    const text = await paste.promise;
+    if (pasteCapture === paste) pasteCapture = null;
+    btn.setAttribute("aria-label", "Paste code");
+    if (useTooltip) {
+      btn.dataset.tooltip = "Paste";
+      delete btn.dataset.tooltipTone;
     }
+    setButtonLabelFlash(btn, "Paste");
+    if (text === null) return;
 
     commitSource(normalizeSource(text));
   }

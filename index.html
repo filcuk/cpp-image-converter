@@ -139,21 +139,21 @@
         </div>
 
         <div class="converter-input" id="c-input-panel">
-          <div class="file-dropzone" id="source-dropzone" data-file-accept=".c,.h,.txt">
+          <div class="file file--large" id="source-dropzone" data-file-accept=".c,.h,.txt">
             <input
               type="file"
-              class="file-dropzone-input"
+              class="file-input"
               aria-label="Upload a file"
               hidden
             />
-            <button type="button" class="file-dropzone-prompt">
-              <span data-icon="upload" data-icon-class="file-dropzone-icon"></span>
-              <span class="file-dropzone-text">
-                <span class="file-dropzone-primary">Drop a file here</span>
-                <span class="file-dropzone-secondary">or click to browse</span>
+            <button type="button" class="file-prompt">
+              <span data-icon="upload" data-icon-class="file-prompt-icon"></span>
+              <span class="file-prompt-text">
+                <span class="file-prompt-primary">Drop a file here</span>
+                <span class="file-prompt-secondary">or click to browse</span>
               </span>
             </button>
-            <ul class="file-dropzone-list hidden" hidden></ul>
+            <ul class="file-list hidden" hidden></ul>
           </div>
 
           <div class="field converter-source-field">
@@ -180,21 +180,21 @@
         </div>
 
         <div class="converter-input hidden" id="svg-input-panel" hidden>
-          <div class="file-dropzone" id="svg-dropzone" data-file-accept=".svg">
+          <div class="file file--large" id="svg-dropzone" data-file-accept=".svg">
             <input
               type="file"
-              class="file-dropzone-input"
+              class="file-input"
               aria-label="Upload an SVG file"
               hidden
             />
-            <button type="button" class="file-dropzone-prompt">
-              <span data-icon="upload" data-icon-class="file-dropzone-icon"></span>
-              <span class="file-dropzone-text">
-                <span class="file-dropzone-primary">Drop a .svg file here</span>
-                <span class="file-dropzone-secondary">or click to browse</span>
+            <button type="button" class="file-prompt">
+              <span data-icon="upload" data-icon-class="file-prompt-icon"></span>
+              <span class="file-prompt-text">
+                <span class="file-prompt-primary">Drop a .svg file here</span>
+                <span class="file-prompt-secondary">or click to browse</span>
               </span>
             </button>
-            <ul class="file-dropzone-list hidden" hidden></ul>
+            <ul class="file-list hidden" hidden></ul>
           </div>
 
           <div class="field converter-source-field">
@@ -886,9 +886,8 @@
       <div class="modal-panel">
         <div class="modal-header">
           <h2 id="about-dialog-title">What is this?</h2>
-          <button type="button" class="modal-close" data-dialog-close aria-label="Close">
-            ×
-          </button>
+          <button type="button" class="modal-close" aria-label="Close" data-dialog-close
+            data-icon="clear" data-icon-class="modal-close-icon"></button>
         </div>
         <div class="modal-body">
           <p>
@@ -959,9 +958,8 @@
       <div class="modal-panel">
         <div class="modal-header">
           <h2 id="overwrite-dialog-title">Overwrite input?</h2>
-          <button type="button" class="modal-close" data-dialog-close aria-label="Close">
-            ×
-          </button>
+          <button type="button" class="modal-close" aria-label="Close" data-dialog-close
+            data-icon="clear" data-icon-class="modal-close-icon"></button>
         </div>
         <div class="modal-body">
           <p id="overwrite-dialog-message">

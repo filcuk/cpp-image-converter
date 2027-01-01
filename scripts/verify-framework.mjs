@@ -46,11 +46,7 @@ export function runVerify(argv = process.argv.slice(2)) {
   const lock = readJson(root, lockPath);
   const manifest = readJson(root, manifestPath);
 
-  if (
-    lock.frameworkVersion &&
-    manifest.frameworkVersion &&
-    lock.frameworkVersion !== manifest.frameworkVersion
-  ) {
+  if (lock.frameworkVersion && manifest.frameworkVersion && lock.frameworkVersion !== manifest.frameworkVersion) {
     console.warn(
       `Warning: lock frameworkVersion ${lock.frameworkVersion} != manifest ${manifest.frameworkVersion}`
     );

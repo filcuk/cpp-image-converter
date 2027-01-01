@@ -21,7 +21,7 @@ Prefer the simplest approach that fits the existing template.
 ## Reuse the design system
 
 - Use CSS custom properties from `app/tokens.css` (`--bg`, `--surface`, `--input-bg`, `--accent`, etc.)
-- Use existing component classes: `.btn`, `.btn-primary`, `.modal`, `.banner`, `.section-panel`, `.code-block`, `.theme-toggle`
+- Use existing component classes: `.btn`, `.btn-primary`, `.modal`, `.banner`, `.section-panel`, `.code-block`, `.segmented-control`
 - Add or edit inline UI icons in `app/icons.js` only — do not duplicate SVG paths in HTML
 - Do not introduce parallel styling systems (Tailwind, CSS-in-JS, component libraries)
 
@@ -57,8 +57,7 @@ Optional `renderPageShell({ repoUrl, appUrl, brandUrl, brandName, alsoSee, alsoS
 | `initPopupMenu()` | Anchored popup menus (combo chevron, dropdown) |
 | `initDropdown()` / `initToggleDropdown()` | Single-select vs multi-select toggle dropdown menus |
 | `initCombobox()` / `initComboboxes()` | Text input with filterable autocomplete list |
-| `initFileDropzone()` / `initFileDropzones()` | Drag-and-drop / browse file picker |
-| `initFileDownload()` / `initFileDownloads()` | Click-to-download generated files |
+| `initFile()` / `initFiles()` / `downloadFile()` | File rows, `.file--large` drag-and-drop / browse picker, `.file--fullscreen` overlay, and generated-file downloads (`app/components/file.js`) |
 | `initDatePicker()` / `initDatePickers()` | Calendar popup with optional time input |
 | `initSlider()` / `initSliders()` | Range slider with editable value (integer, decimal, percentage) |
 | `initProgressBar()` / `initProgressBars()` | Progress bar with optional percent or fraction label |
